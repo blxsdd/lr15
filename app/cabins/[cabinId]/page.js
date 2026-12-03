@@ -1,0 +1,10 @@
+import Image from "next/image";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {UsersIcon,MapPinIcon} from "@heroicons/react/24/solid";
+import {getCabin,getBookedDatesByCabinId,today,getSettings} from "../../_lib/data-service";
+import {requireGuest} from "../../_lib/auth";
+import ReservationForm from "../../_components/ReservationForm";
+export const dynamic="force-dynamic";
+export async function generateMetadata({params}){const {cabinId}=await params;const c=await getCabin(cabinId);return {title:c?`Cabin ${c.name}`:"Cabin not found"};}
+export default async function Page({params,searchParams}){const {cabinId}=await params;await requireGuest(`/cabins/${cabinId}`);const cabin=await getCabin(cabinId);if(!cabin)notFound();const [dates,settings]=await Promise.all([getBookedDatesByCabinId(cabinId),getSettings()]);const q=await searchParams;return <main className="max-w-6xl w-full mx-auto px-5 py-10"><Link href="/cabins" className="underline">← All cabins</Link><div className="grid md:grid-cols-2 gap-10 my-8 items-center"><div className="relative aspect-[4/3]"><Image src={cabin.image} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" alt={`Cabin ${cabin.name}`}/></div><div><h1 className="text-5xl text-accent-400 mb-5">Cabin {cabin.name}</h1><p className="text-lg mb-6">{cabin.description}</p><p className="flex items-center gap-2 mb-3"><UsersIcon className="w-5 h-5"/>Up to {cabin.maxCapacity} guests</p><p className="flex items-center gap-2 mb-3"><MapPinIcon className="w-5 h-5"/>Dolomites, Italy</p><p className="text-3xl">${cabin.regularPrice-cabin.discount} / night</p></div></div><h2 className="text-2xl text-accent-400 mb-4">Booked dates</h2>{dates.length?<ul className="mb-6 list-disc pl-6">{dates.map((d,i)=><li key={i}>{d.startDate} – {d.endDate} (checkout)</li>)}</ul>:<p className="mb-6">No upcoming bookings.</p>}<h2 className="text-3xl mb-5">Reserve today. Pay on arrival.</h2><ReservationForm cabin={cabin} today={today()} settings={settings} error={typeof q.error==="string"?q.error:null}/></main>}

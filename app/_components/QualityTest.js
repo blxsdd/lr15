@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+import Image from "next/image";
+const qualities=[40,75,90];
+export default function QualityTest(){const [rows,setRows]=useState([]),[busy,setBusy]=useState(false);async function measure(){setBusy(true);const result=await Promise.all(qualities.map(async q=>{try{const res=await fetch(`/_next/image?url=%2Fbg.png&w=640&q=${q}`);if(!res.ok)throw Error();const blob=await res.blob();return {q,size:(blob.size/1024).toFixed(1),type:blob.type};}catch{return {q,size:"Error",type:"Unavailable"};}}));setRows(result);setBusy(false);}return <><div className="grid sm:grid-cols-3 gap-5">{qualities.map(q=><div key={q}><Image src="/bg.png" alt={`Mountain scene at quality ${q}`} width={640} height={427} sizes="(max-width:640px) 100vw, 33vw" quality={q} className="w-full h-auto"/><p className="mt-2">Quality: {q}</p></div>)}</div><button className="btn my-6" disabled={busy} onClick={measure}>{busy?"Measuring...":"Measure optimized image sizes"}</button><div aria-live="polite">{rows.map(r=><p key={r.q}>Quality {r.q}: {r.size} KiB · {r.type}</p>)}</div></>}

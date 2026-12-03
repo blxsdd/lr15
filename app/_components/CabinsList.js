@@ -1,0 +1,3 @@
+import CabinCard from './CabinCard';
+import {getCabins,getAvailability,overlaps,remote} from '../_lib/data-service';
+export default async function CabinsList({guests=0,start='',end='',valid=false}){const [cabins,dates]=await Promise.all([getCabins(),valid?getAvailability():[]]);const filtered=cabins.filter(c=>c.maxCapacity>=guests&&(!valid||!dates.some(b=>b.cabinId===Number(c.id)&&overlaps(start,end,b.startDate,b.endDate))));return <><p className="mb-4 text-sm text-primary-400">{remote?'Source: Supabase · cabins table':'Source: local demo · connect Supabase using .env.local'}</p>{filtered.length?<div className="grid md:grid-cols-2 gap-8 lg:gap-12">{filtered.map(c=><CabinCard key={c.id} cabin={c}/>)}</div>:<p>No cabins match these filters.</p>}</>}

@@ -1,0 +1,7 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import {format,parseISO} from 'date-fns';
+import {PencilSquareIcon} from '@heroicons/react/24/solid';
+import DeleteReservation from './DeleteReservation';
+import {today} from '../_lib/data-service';
+export default function ReservationCard({booking,cabin}){const {id,startDate,endDate,numNights,numGuests,totalPrice,status}=booking;const now=today(),future=startDate>=now;const label=endDate<=now?'Past':future?'Upcoming':'In progress';return <article className="border border-primary-800 grid sm:grid-cols-[8rem_1fr] overflow-hidden"><div className="relative min-h-32"><Image src={cabin?.image||'/bg.png'} alt={`Cabin ${cabin?.name??booking.cabinId}`} fill sizes="(max-width:640px) 100vw, 128px" className="object-cover"/></div><div className="p-5"><div className="flex flex-wrap justify-between gap-2"><h3 className="text-xl font-semibold">{numNights} nights in Cabin {cabin?.name??booking.cabinId}</h3><span className="text-accent-300">{label} · {status}</span></div><p className="mt-2">{format(parseISO(startDate),'EEE, MMM dd yyyy')} — {format(parseISO(endDate),'EEE, MMM dd yyyy')}</p><p className="my-3"><strong className="text-accent-400">${totalPrice}</strong> · {numGuests} guest(s)</p>{future&&<div className="flex items-center gap-5"><Link className="flex items-center gap-2 underline" href={`/account/reservations/edit?id=${encodeURIComponent(id)}`}><PencilSquareIcon className="w-4 h-4"/>Edit</Link><DeleteReservation bookingId={id}/></div>}</div></article>}

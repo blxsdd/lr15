@@ -1,0 +1,2 @@
+import {getCountries} from '../_lib/data-service';
+export default async function SelectCountry({defaultCountry='',name='nationality',id='nationality',className='field'}){const countries=await getCountries();return <select name={name} id={id} className={className} defaultValue={defaultCountry}><option value="">Select country...</option>{defaultCountry&&!countries.some(c=>c.name===defaultCountry)&&<option value={defaultCountry}>{defaultCountry}</option>}{countries.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select>}
